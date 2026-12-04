@@ -1,0 +1,8 @@
+# Build receiptbot from this checkout instead of running the published image.
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# On arm64, put docker-compose.arm64.yml before this file.
+
+services:
+  receiptbot:
+    image: receipt-bot-for-ynab:local
+    build: .

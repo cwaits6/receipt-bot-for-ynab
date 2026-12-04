@@ -1,7 +1,11 @@
 # receiptbot plus a signal-cli daemon. See README.md for the one-time Signal setup.
 #
+# receiptbot runs the published, cosign-signed release image, pinned by digest. Renovate
+# bumps the pin on each release. scripts/deploy.sh verifies the signature and restarts it.
+# To build from source instead, add docker-compose.build.yml.
+#
 # The official signal-cli image is x86_64 only. On arm64 (Raspberry Pi) add the override:
-#   docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d
 
 services:
   signal-cli:
@@ -26,7 +30,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   receiptbot:
-    build: .
+    image: ghcr.io/cwaits6/receipt-bot-for-ynab:0.1.0@sha256:68df2e391ef625883b7716fa7b3f52fc387ab2fe323ce059705a48885694c6e2
     restart: unless-stopped
     depends_on: [signal-cli]
     env_file: .env
