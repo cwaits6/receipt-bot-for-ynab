@@ -149,15 +149,23 @@ The official signal-cli image is x86_64 only. On arm64 (a Raspberry Pi, for exam
 override file to every `docker compose` command:
 
 ```sh
-docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d
 ```
 
 ### 4. Start it
 
+Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), then:
+
 ```sh
-docker compose up -d --build
+scripts/deploy.sh --no-pull
 docker compose logs -f receiptbot
 ```
+
+`scripts/deploy.sh` checks the image's signature (see [Prebuilt images](#prebuilt-images)),
+pulls it and starts the bot. It adds the arm64 override on its own. To update later, run
+`scripts/deploy.sh`: it runs `git pull` first, so you get the image the latest `main` pins.
+To build from source instead, add `-f docker-compose.build.yml` (after the arm64 file) and
+`--build` to your `docker compose up`.
 
 Share an invoice in the group. In dry-run mode the reply ends with
 `DRY RUN, nothing written to YNAB`. When you are happy, point `config.yaml` at your real plan and
@@ -169,16 +177,21 @@ path is the `bot-data` volume. The signal-cli daemon publishes no ports.
 ### Prebuilt images
 
 CI publishes multi-arch (amd64 and arm64) images to `ghcr.io/cwaits6/receipt-bot-for-ynab`:
-`:X.Y.Z` (no leading `v`) and `:latest` for releases, `:<branch>` for open pull requests. Each image is signed
-with [cosign](https://docs.sigstore.dev/cosign/) keyless signing, so there is no public key to
-fetch. The signature ties the image to the GitHub Actions workflow that built it. Check it
-before you run an image:
+`:X.Y.Z` (no leading `v`) and `:latest` for releases, `:<branch>` for open pull requests.
+`docker-compose.yml` pins the current release by digest, and Renovate opens a PR to move the
+pin when a new release comes out.
+
+Each image is signed with [cosign](https://docs.sigstore.dev/cosign/) keyless signing, so there
+is no public key to fetch. The signature ties the image to the GitHub Actions workflow that
+built it. This is the check `scripts/deploy.sh` runs. `--certificate-github-workflow-trigger push`
+accepts only release builds (from a pushed tag) and rejects pull request images:
 
 ```sh
-cosign verify ghcr.io/cwaits6/receipt-bot-for-ynab:latest \
+cosign verify ghcr.io/cwaits6/receipt-bot-for-ynab:0.1.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/krypsis-io/\.github/\.github/workflows/container-build\.yml@' \
-  --certificate-github-workflow-repository cwaits6/receipt-bot-for-ynab
+  --certificate-identity-regexp '^https://github\.com/krypsis-io/\.github/\.github/workflows/container-build\.yml@refs/heads/main$' \
+  --certificate-github-workflow-repository cwaits6/receipt-bot-for-ynab \
+  --certificate-github-workflow-trigger push
 ```
 
 ## Using it

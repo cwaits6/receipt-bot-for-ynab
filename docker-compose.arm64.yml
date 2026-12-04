@@ -2,7 +2,7 @@
 # listed on the signal-cli wiki ("Binary distributions"), pinned by digest because
 # it publishes no version tags. This digest is signal-cli 0.14.10.
 #
-#   docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d
 
 services:
   signal-cli:
