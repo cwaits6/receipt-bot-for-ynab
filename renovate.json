@@ -1,18 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "github>krypsis-io/renovate-config"
-  ],
-  "packageRules": [
-    {
-      "description": "Deploy our own release image as soon as it is published; it is built and signed by our CI",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "ghcr.io/cwaits6/receipt-bot-for-ynab"
-      ],
-      "minimumReleaseAge": "0 days"
-    }
-  ]
+  "extends": ["github>krypsis-io/renovate-config"]
 }
