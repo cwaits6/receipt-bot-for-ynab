@@ -169,7 +169,7 @@ path is the `bot-data` volume. The signal-cli daemon publishes no ports.
 ### Prebuilt images
 
 CI publishes multi-arch (amd64 and arm64) images to `ghcr.io/cwaits6/receipt-bot-for-ynab`:
-`:vX.Y.Z` and `:latest` for releases, `:<branch>` for open pull requests. Each image is signed
+`:X.Y.Z` (no leading `v`) and `:latest` for releases, `:<branch>` for open pull requests. Each image is signed
 with [cosign](https://docs.sigstore.dev/cosign/) keyless signing, so there is no public key to
 fetch. The signature ties the image to the GitHub Actions workflow that built it. Check it
 before you run an image:
