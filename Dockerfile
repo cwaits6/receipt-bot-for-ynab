@@ -12,7 +12,7 @@ COPY scripts ./scripts
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 RUN useradd --system --uid 10001 --no-create-home receiptbot \
     && mkdir /data && chown 10001:10001 /data
 WORKDIR /app
